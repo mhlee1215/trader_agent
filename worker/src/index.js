@@ -57,6 +57,7 @@ async function readLiveSnapshot(env) {
     readContributedCash(env),
     readRecentTrades(env)
   ]);
+  const assets = await readAssets(env, positions.map(position => position.symbol));
 
   return {
     timestamp: new Date().toISOString(),
@@ -82,6 +83,7 @@ async function readLiveSnapshot(env) {
     recent_trades: recentTrades,
     positions: positions.map(position => ({
       symbol: position.symbol,
+      asset: assets[position.symbol] || null,
       qty: toNumber(position.qty),
       market_value: toNumber(position.market_value),
       cost_basis: toNumber(position.cost_basis),
@@ -109,6 +111,24 @@ async function readContributedCash(env) {
   } catch (error) {
     return { amount: configured, source: `configured_fallback:${error.message}` };
   }
+}
+
+async function readAssets(env, symbols) {
+  const pairs = await Promise.all([...new Set(symbols)].map(async symbol => {
+    try {
+      const asset = await alpacaGet(env, `/v2/assets/${encodeURIComponent(symbol)}`);
+      return [symbol, {
+        name: asset.name || symbol,
+        exchange: asset.exchange || "unknown exchange",
+        asset_class: asset.asset_class || "unknown asset class",
+        status: asset.status || "unknown status",
+        tradable: Boolean(asset.tradable)
+      }];
+    } catch (error) {
+      return [symbol, null];
+    }
+  }));
+  return Object.fromEntries(pairs);
 }
 
 async function readRecentTrades(env) {

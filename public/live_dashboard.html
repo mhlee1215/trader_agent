@@ -816,7 +816,7 @@
           const marketValue = Number(position.market_value || 0);
           const pl = Number(position.unrealized_pl || 0);
           const weight = marketValue / total * 100;
-          const info = stockInfo(position.symbol);
+          const info = stockInfo(position);
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td>
@@ -827,8 +827,8 @@
                   type="button"
                   data-symbol="${position.symbol}"
                   aria-label="Show ${position.symbol} company information"
-                >${position.symbol}</button>
-              </span>
+	                >${position.symbol}</button>
+	              </span>
             </td>
             <td>${Number(position.qty || 0).toFixed(6)}</td>
             <td>${money(marketValue)}</td>
@@ -839,7 +839,11 @@
                 <div class="bar-fill" style="width:${Math.min(100, weight).toFixed(2)}%; background:${COLORS[index % COLORS.length]}"></div>
               </div>
             </td>
-          `;
+	          `;
+          const button = tr.querySelector(".symbol-button");
+          button.dataset.name = info.name;
+          button.dataset.sector = info.sector;
+          button.dataset.description = info.description;
           tbody.appendChild(tr);
         });
 
@@ -868,21 +872,31 @@
       });
     }
 
-    function stockInfo(symbol) {
+    function stockInfo(position) {
+      const symbol = position.symbol;
+      if (STOCK_INFO[symbol]) return STOCK_INFO[symbol];
+      const asset = position.asset;
+      if (asset) {
+        return {
+          name: asset.name || symbol,
+          sector: `${asset.exchange} · ${asset.asset_class}`,
+          description: `${asset.status}${asset.tradable ? ", tradable" : ""}. Held because it currently belongs to the live strategy target set.`
+        };
+      }
       return STOCK_INFO[symbol] || {
         name: symbol,
         sector: "Unknown",
-        description: "No local company description has been added for this symbol yet."
+        description: "Held because it currently belongs to the live strategy target set."
       };
     }
 
-    function renderTooltip(symbol, anchor) {
-      const info = stockInfo(symbol);
+    function renderTooltip(anchor) {
+      const symbol = anchor.dataset.symbol;
       const tooltip = document.getElementById("stock-tooltip");
       tooltip.innerHTML = `
-        <div class="tooltip-title">${symbol} · ${info.name}</div>
-        <div class="tooltip-meta">${info.sector}</div>
-        <div class="tooltip-desc">${info.description}</div>
+        <div class="tooltip-title">${symbol} · ${anchor.dataset.name}</div>
+        <div class="tooltip-meta">${anchor.dataset.sector}</div>
+        <div class="tooltip-desc">${anchor.dataset.description}</div>
       `;
 
       const rect = anchor.getBoundingClientRect();
@@ -901,7 +915,7 @@
       const button = event.target.closest(".symbol-button");
       if (button) {
         event.stopPropagation();
-        renderTooltip(button.dataset.symbol, button);
+        renderTooltip(button);
         return;
       }
       if (!event.target.closest("#stock-tooltip")) {
