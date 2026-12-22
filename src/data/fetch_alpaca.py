@@ -1,13 +1,14 @@
 import argparse
 from datetime import datetime
 
-from src.common.env import load_env, require_env
+from src.common.env import load_account_env, require_env
 from src.common.paths import DATA_DIR, ensure_runtime_dirs
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Fetch historical daily bars from Alpaca.")
     parser.add_argument("--symbols", nargs="+", required=True, help="Symbols to fetch, such as QQQ SPY")
+    parser.add_argument("--account", choices=["paper", "live"], default="paper")
     parser.add_argument("--start", default="2010-01-01", help="Start date in YYYY-MM-DD")
     parser.add_argument("--end", default=None, help="End date in YYYY-MM-DD")
     parser.add_argument(
@@ -32,7 +33,7 @@ def main() -> None:
     except ImportError as exc:
         raise SystemExit("Install dependencies first: python3 -m pip install -r requirements.txt") from exc
 
-    env = load_env()
+    env = load_account_env(args.account)
     client = StockHistoricalDataClient(
         require_env(env, "ALPACA_API_KEY"),
         require_env(env, "ALPACA_SECRET_KEY"),

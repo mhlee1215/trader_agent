@@ -101,10 +101,12 @@ Do not put Alpaca API keys in browser-side JavaScript. Account data collection s
 
 ## Daily Automation Policy
 
-- Paper automation is allowed to execute the paper rebalance once per trading day after the market opens.
-- Live automation is allowed to execute once per week, Monday after the market opens, only when `LIVE_AUTO_REBALANCE=true`.
+- One heartbeat automation runs live first and paper second in this trading task each weekday after the market opens.
+- Live execution requires `LIVE_AUTO_REBALANCE=true`; paper reuses the data refreshed by the live step.
+- Both accounts refresh Top 5 membership daily and only adjust kept positions when drift exceeds 5 percentage points.
 - Live deployment is capped by account equity and `LIVE_CAPITAL_CAP`; keep `LIVE_CAPITAL_CAP=100` for the initial live-money experiment unless intentionally changed.
 - Both paper and live execution commands refuse to submit orders when Alpaca reports the market is closed.
+- Rebalances submit sells first, wait for them to fill, refresh cash and positions, then submit buys and verify the final Top 5 with no spendable cash left.
 
 ## Rebalance Dry-Runs
 
@@ -176,6 +178,10 @@ Scheduled command shape:
 ```bash
 .venv/bin/python -m src.paper.rebalance_large_cap_momentum \
   --account live \
+  --refresh-data \
+  --rebalance-threshold 0.05 \
   --execute \
   --auto-live-rebalance
 ```
+
+Live target data is refreshed before every scheduled live rebalance. Do not trade live from stale cached daily bars.

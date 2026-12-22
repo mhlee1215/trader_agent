@@ -38,3 +38,10 @@ Use the same dates and starting cash when comparing strategies.
 - [ ] Compare static QQQ 95% / QLD 5% against trend-blend candidates by regime.
 - [ ] Split TQQQ/QQQ 5-10% trend blend by market regime.
 - [ ] Check whether the tiny TQQQ tilt edge survives different start dates.
+
+## Paper Automation Runs
+
+| Date | Pipeline | Result | Notes |
+| --- | --- | --- | --- |
+| 2026-07-27 | Daily Alpaca paper rebalance | Executed with partial fills | Top 5 target set to MU, AMD, LLY, ABBV, AMAT; ABBV buy and INTC sell were partially filled and remained open |
+| 2026-08-12 | Daily Alpaca paper rebalance | Executed | Refreshed daily market data, targeted AMAT/TGT/BAC/CSCO/GE, sold ABBV and LLY, bought AMAT and GE, and ended with 0 open orders |

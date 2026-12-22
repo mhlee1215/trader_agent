@@ -57,10 +57,10 @@
 
 - [ ] Convert best research strategy into a daily target allocation signal.
 - [ ] Run signal generator in dry-run mode.
-- [ ] Compare target allocation with current Alpaca paper position.
+- [x] Compare target allocation with current Alpaca paper position.
 - [ ] Submit no orders unless target differs from current state.
 - [ ] Log every decision.
-- [ ] Run paper mode manually before scheduling.
+- [x] Run paper mode manually before scheduling.
 - [ ] Run scheduled paper mode for several weeks.
 
 ## 5. Deployment Readiness
@@ -84,9 +84,10 @@
 - [x] Add live max single-order notional limit.
 - [x] Add live max total planned notional limit.
 - [x] Add duplicate open-order protection.
+- [x] Add sell-fill-buy sequencing and final cash/Top-5 verification.
 - [x] Require explicit live confirmation string for live order submission.
 - [x] Update daily paper automation to execute paper rebalance.
-- [x] Update weekly live automation to execute Monday after market open when `LIVE_AUTO_REBALANCE=true`.
+- [x] Run live and paper sequentially from one daily heartbeat without creating standalone task threads.
 - [x] Add live initial seed setting for `$100` experiment.
 - [x] Add explicit `LIVE_CAPITAL_CAP` for live auto-trading budget.
 - [ ] Add persistent order/decision logs.
@@ -94,8 +95,4 @@
 
 ## Current Next Step
 
-Run regime-split tests for the two tiny TQQQ/QQQ trend-blend candidates before considering paper trading.
-
-```bash
-.venv/bin/python -m src.research.run_leaderboard --benchmark QQQ --output-name strategy_leaderboard_3000
-```
+Monitor today's paper fills and confirm the post-rebalance position set matches the intended Top 5.
